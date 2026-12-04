@@ -166,7 +166,13 @@ body.sem-jogo .hud{display:none}
 .st.ver{background:rgba(79,140,255,.14);color:var(--azul)}
 .st.andamento{background:rgba(255,126,0,.14);color:#d96a00}
 .st.feito{background:rgba(47,191,113,.16);color:#1f9d5b}
+.st.entregue{background:rgba(120,120,120,.16);color:var(--tinta-2)}
 .st.aprovado{background:rgba(164,107,255,.16);color:#7d4fd6}
+.quadro--kanban{scroll-behavior:auto;padding-bottom:14px}
+.quadro--kanban::-webkit-scrollbar{height:12px}
+.quadro--kanban::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tinta) 30%,transparent);border-radius:99px}
+.quadro--kanban::-webkit-scrollbar-track{background:color-mix(in srgb,var(--tinta) 8%,transparent);border-radius:99px}
+.quadro--kanban .coluna{flex-basis:260px;max-height:calc(100vh - 300px);overflow-y:auto}
 .kanban-filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .ico-tipo{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;background:var(--c);flex:none}
 .bolinha{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}

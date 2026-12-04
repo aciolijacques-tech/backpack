@@ -137,7 +137,7 @@
     let arrasto = null;
     res.ondragstart = (e) => { const x = e.target.closest('[data-id]'); if (!x || e.target.closest('[data-baixar]')) return; arrasto = x.dataset.id; x.classList.add('arrastando'); e.dataTransfer.setData('text/x-backpack', arrasto); e.dataTransfer.effectAllowed = 'move'; };
     res.ondragend = () => { arrasto = null; $$('.arrastando').forEach((x) => x.classList.remove('arrastando')); $$('.coluna.sobre').forEach((x) => x.classList.remove('sobre')); };
-    res.ondragover = (e) => { const col = e.target.closest('.coluna'); if (col && arrasto) { e.preventDefault(); $$('.coluna.sobre').forEach((x) => { if (x !== col) x.classList.remove('sobre'); }); col.classList.add('sobre'); } };
+    res.ondragover = (e) => { const col = e.target.closest('.coluna'); if (arrasto && res.querySelector('.quadro')) T.rolarArrastando(res.querySelector('.quadro'), e); if (col && arrasto) { e.preventDefault(); $$('.coluna.sobre').forEach((x) => { if (x !== col) x.classList.remove('sobre'); }); col.classList.add('sobre'); } };
     res.ondrop = (e) => {
       const col = e.target.closest('.coluna'); if (!col || !arrasto) return;
       e.preventDefault(); e.stopPropagation();

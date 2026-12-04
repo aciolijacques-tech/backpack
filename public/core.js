@@ -15,7 +15,7 @@
     { id: 'nota', nome: 'Nota', cor: '#ff5a7a' },
     { id: 'skill', nome: 'Skill', cor: '#00c2a8' },
   ];
-  T.STATUS = [{ id: 'ver', nome: 'Conteúdo' }, { id: 'andamento', nome: 'Fazendo' }, { id: 'feito', nome: 'Feito' }, { id: 'aprovado', nome: 'Aprovado' }];
+  T.STATUS = [{ id: 'ver', nome: 'Conteúdo' }, { id: 'andamento', nome: 'Fazendo' }, { id: 'feito', nome: 'Feito' }, { id: 'aprovado', nome: 'Aprovado' }, { id: 'entregue', nome: 'Entregue' }];
   T.PRIOS = ['baixa', 'media', 'alta'];
   T.PRIO_NOME = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
   T.tipo = (id) => T.TIPOS.find((t) => t.id === id) || T.TIPOS[5];
