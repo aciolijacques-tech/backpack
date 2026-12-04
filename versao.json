@@ -1,7 +1,8 @@
 {
-  "versao": "1.0.6",
+  "versao": "1.0.7",
   "data": "2026-12-04",
   "novidades": [
-    "Kanban: tela nova com as colunas Conteúdo, Fazendo, Feito e Aprovado. Arraste os cartões entre as colunas e filtre por etiqueta ou cliente"
+    "Kanban: nova coluna Entregue depois de Aprovado",
+    "Kanban: ao arrastar um cartão perto da borda, o quadro rola sozinho para o lado; cada coluna rola por dentro e a barra lateral fica sempre visível"
   ]
 }
