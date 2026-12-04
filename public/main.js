@@ -2,7 +2,7 @@
 (function () {
   const { $ } = T;
   const PAGINAS = [
-    ['inicio', 'inicio', 'Início'], ['biblioteca', 'biblioteca', 'Biblioteca'], ['tarefas', 'tarefas', 'Tarefas'],
+    ['inicio', 'inicio', 'Início'], ['biblioteca', 'biblioteca', 'Biblioteca'], ['tarefas', 'tarefas', 'Tarefas'], ['kanban', 'quadro', 'Kanban'],
     ['calendario', 'calendario', 'Calendário'], ['rotina', 'alvo', 'Rotina'], ['clientes', 'pessoas', 'Clientes'], ['financeiro', 'dinheiro', 'Financeiro'],
     ['mapa', 'mapa', 'Mapa de conexões'], ['ferramentas', 'ferramentas', 'Ferramentas'],
     ['conquistas', 'trofeu', 'Conquistas'], ['lixeira', 'lixeira', 'Lixeira'], ['config', 'engrenagem', 'Configurações'],

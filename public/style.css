@@ -166,6 +166,8 @@ body.sem-jogo .hud{display:none}
 .st.ver{background:rgba(79,140,255,.14);color:var(--azul)}
 .st.andamento{background:rgba(255,126,0,.14);color:#d96a00}
 .st.feito{background:rgba(47,191,113,.16);color:#1f9d5b}
+.st.aprovado{background:rgba(164,107,255,.16);color:#7d4fd6}
+.kanban-filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .ico-tipo{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;background:var(--c);flex:none}
 .bolinha{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .conta{font-size:11px;font-weight:600;color:var(--tinta-3);background:var(--cinza);padding:2px 8px;border-radius:999px;margin-left:6px}
