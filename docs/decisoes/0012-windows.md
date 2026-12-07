@@ -30,3 +30,8 @@ app (`--app`, sem barra de endereço, perfil próprio em `%LOCALAPPDATA%\Backpac
 - Aviso nativo aparece com o nome "Windows PowerShell" (não há app registrado no Windows).
 - Sem assinatura de código: o SmartScreen pode avisar na primeira vez ("Mais informações → Executar assim mesmo").
 - Ainda não testado num Windows de verdade: precisa de um teste completo antes de anunciar.
+
+**Atualização (instalação para leigos):** o `instalar.ps1` instala o Node LTS sozinho (MSI oficial de
+nodejs.org, conferido pelo `SHASUMS256.txt`, `msiexec /qn` aproveitando o administrador que já pedia) e
+copia o app para `%LOCALAPPDATA%\Programs\Backpack` antes de instalar, para a pessoa não precisar escolher
+pasta. Sem dependência nova no app: o Node já era requisito.

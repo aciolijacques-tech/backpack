@@ -24,3 +24,7 @@ instalados pelo npm. Google Drive: unidade do "Google Drive para computador" (ex
 10. `Instalar Backpack.cmd` pede permissão de administrador (uma vez, no início) e libera as portas
     4323/4324 no Firewall do Windows (rede Privada) sem precisar que a pessoa aceite nada depois —
     "Usar no celular" funciona de primeira, mesmo que ninguém veja ou responda o aviso do Firewall.
+11. Instalação para leigos: sem Node.js, o instalador baixa e instala sozinho o Node LTS oficial
+    (nodejs.org, SHA-256 conferido); rodado de Downloads/Área de Trabalho, ele se copia para
+    `%LOCALAPPDATA%\Programs\Backpack` e instala de lá (quem já tem `data\db.json` fica onde está);
+    uma janelinha mostra cada passo; aberto de dentro do .zip, explica como "Extrair Tudo".

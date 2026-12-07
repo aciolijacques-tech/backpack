@@ -2,9 +2,9 @@ BACKPACK — instalar
 ===================
 
 O que você precisa: Mac (macOS 12 ou mais novo) ou Windows 10/11, e o Node.js instalado.
-Grátis, em https://nodejs.org — baixe o botão "LTS" e instale antes de continuar.
+No Mac: grátis, em https://nodejs.org — baixe o botão "LTS" e instale antes. No Windows: não precisa, o instalador cuida disso.
 
-1) Descompacte esta pasta e deixe ela num lugar fixo (ex.: Documentos). Não rode o instalador
+1) (Mac) Descompacte esta pasta e deixe ela num lugar fixo (ex.: Documentos). Não rode o instalador
    direto de dentro do .zip ou da pasta Downloads — mova a pasta "Backpack" inteira primeiro.
 
 MAC — instalar
@@ -15,8 +15,10 @@ MAC — instalar
      terminar e abra o instalador de novo.
 3) Pronto: o Backpack abre e fica em Aplicativos e no Launchpad.
 
-WINDOWS — instalar
-2) Dois cliques em "Instalar Backpack.cmd".
+WINDOWS — instalar (não precisa instalar o Node.js antes: o instalador faz isso sozinho)
+1) Botão direito no arquivo .zip → "Extrair Tudo" → "Extrair". Pode deixar em Downloads:
+   o instalador copia o Backpack para o lugar certo do computador.
+2) Dois cliques em "Instalar Backpack.cmd" (na primeira vez, se faltar o Node.js, leva 1 a 3 minutos).
    - Se aparecer "O Windows protegeu o computador": clique em "Mais informações" →
      "Executar assim mesmo".
    - Depois, o Windows pede permissão de administrador (serve para liberar o celular no
