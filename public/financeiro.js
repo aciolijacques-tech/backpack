@@ -51,7 +51,7 @@
     const totS = cats.reduce((s, c) => s + c[1], 0) || 1;
     const kpi = (rot, val, cls, dica) => `<article class="kpi"><header><span>${rot}${dica ? ` ${T.dica(dica)}` : ''}</span></header><strong class="${cls || ''}">${T.brl(val)}</strong></article>`;
     v.innerHTML = `<div class="pagina-cab"><div><h1>Financeiro ${T.botaoTutorial('financeiro')}</h1><p>O que entrou, o que saiu e o que ainda vai entrar ou sair.</p></div>
-        <div class="linha"><button class="btn sec pequeno" id="fCalc">${Icones.svg('raio', 14)} Calcular preço</button><button class="btn sec pequeno" id="fCsv">${Icones.svg('baixar', 14)} Planilha (CSV)</button></div></div>
+        <div class="linha"><button class="btn sec pequeno" id="fCalc">${Icones.svg('raio', 14)} Calcular preço</button><button class="btn sec pequeno" id="fSubir" title="Lançar recebimentos de uma planilha (.xlsx ou CSV)">${Icones.svg('subir', 14)} Subir planilha</button><input type="file" id="fSubirArq" accept=".csv,.xlsx,.txt,.tsv,text/csv" hidden><button class="btn sec pequeno" id="fCsv">${Icones.svg('baixar', 14)} Planilha (CSV)</button></div></div>
       <div class="seg fin-frentes" id="fFr">${[['tudo', 'Tudo'], ['empresa', 'Empresa'], ['casa', 'Casa'], ...(semFrente ? [['sc', `A classificar (${semFrente})`]] : [])].map(([k, n]) => `<button data-fr="${k}" class="${frente === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="fin-barra vidro-cartao"><button class="btn-icone vidro-botao" id="fp" title="Mês anterior">${Icones.svg('esquerda', 16)}</button><h3>${nomeMes(mes)}</h3><button class="btn-icone vidro-botao" id="fn" title="Próximo mês">${Icones.svg('direita', 16)}</button><button class="btn sec pequeno" id="fh">Hoje</button>
         <button class="btn pequeno fin-e" id="fAddE">${Icones.svg('mais', 14)} Entrada</button><button class="btn pequeno fin-s" id="fAddS">− Saída</button></div>
@@ -70,7 +70,7 @@
         <div class="fin-lado">
           <section class="painel vidro-cartao"><h3>${Icones.svg('tabela', 16)} Últimos 6 meses</h3><div class="fin-graf">${graf.map((g) => `<div class="fg" title="${nomeMes(g.m)}: entrou ${T.brl(g.e)} · saiu ${T.brl(g.s)}"><div class="fb"><i class="e" style="height:${(g.e / max) * 100}%"></i><i class="s" style="height:${(g.s / max) * 100}%"></i></div><small>${new Date(`${g.m}-15T12:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></div>`).join('')}</div>
             <div class="fin-leg"><span><i class="e"></i>Entradas</span><span><i class="s"></i>Saídas</span></div></section>
-          <section class="painel vidro-cartao"><h3>${Icones.svg('alvo', 16)} Para onde foi o dinheiro</h3>${cats.length ? cats.map(([c, val]) => `<div class="missao"><span>${esc(c)}</span><div class="progresso neg"><i style="width:${(val / totS) * 100}%"></i></div><small>${T.brl(val)}</small></div>`).join('') : '<p class="suave">Sem saídas neste mês.</p>'}</section>
+          <section class="painel vidro-cartao"><h3>${Icones.svg('alvo', 16)} Para onde foi o dinheiro</h3>${cats.length ? cats.map(([c, val]) => `<div class="missao gasto"><span>${esc(c)}</span><div class="progresso neg"><i style="width:${(val / totS) * 100}%"></i></div><small>${T.brl(val)}</small></div>`).join('') : '<p class="suave">Sem saídas neste mês.</p>'}</section>
         </div>
       </div>`;
     const ir = (n) => { mes = somaMes(mes, n); T.som('clique'); T.render(); };
@@ -79,6 +79,8 @@
     $('#fAddS').onclick = () => T.finEditar({ tipo: 'saida', data: mes === mesDe(hoje) ? hoje : `${mes}-01` });
     $('#fCalc').onclick = () => T.calcPreco();
     $('#fCsv').onclick = csv;
+    $('#fSubir').onclick = () => $('#fSubirArq').click();
+    $('#fSubirArq').onchange = (e) => { const a = e.target.files[0]; e.target.value = ''; if (a) importar(a); };
     $('#fF').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f; T.som('clique'); T.render(); };
     $('#fFr').onclick = (e) => { const b = e.target.closest('[data-fr]'); if (!b) return; frente = b.dataset.fr; T.som('clique'); T.render(); };
     v.onclick = (e) => {
@@ -188,6 +190,63 @@
     a.href = URL.createObjectURL(new Blob([`﻿${linhas.join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
     a.download = `backpack-financeiro-${mes}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     T.toast('Planilha baixada');
+  }
+
+  // importar planilha de serviços (recebimentos). Spec: docs/specs/importar-planilha.md
+  async function importar(arq) {
+    const P = T.planilha;
+    let r;
+    try { r = P.interpretar(await P.lerArquivo(arq.name, await arq.arrayBuffer())); } catch (e) { return T.toast(e.message || 'Não consegui ler a planilha.', null, 'erro'); }
+    if (r.erro) return T.toast(r.erro, null, 'erro');
+    if (!r.linhas.length) return T.toast('Nenhuma linha com serviço e valor nesta planilha.', null, 'erro');
+    const cats = T.FIN_CAT.empresa.entrada;
+    const nomes = [...new Set(r.linhas.map((l) => l.cliente).filter(Boolean))];
+    // nome na planilha → id do cliente ('' = criar novo)
+    const mapa = {}; nomes.forEach((n) => { const c = P.acharCliente(n, T.db.clientes); mapa[n] = c ? c.id : ''; });
+    const L = r.linhas.map((l) => ({ ...l, on: true }));
+    const idDe = (l) => (l.cliente ? mapa[l.cliente] : '');
+    L.forEach((l) => { l.dup = !!idDe(l) && P.jaLancado(l, idDe(l), fin()); if (l.dup) l.on = false; });
+    const novos = () => nomes.filter((n) => !mapa[n]);
+    const m = T.modal(`${T.cabecalho(`${Icones.svg('subir', 18)} Subir planilha`)}<div class="modal-corpo imp">
+      <p class="suave">${esc(arq.name)} · ${L.length} serviço${L.length > 1 ? 's' : ''}${r.ignoradas ? ` · ${r.ignoradas} linha${r.ignoradas > 1 ? 's' : ''} sem valor ignorada${r.ignoradas > 1 ? 's' : ''}` : ''}. Confira antes de lançar.</p>
+      <div class="grade2"><label class="campo">Data para quem não tem data ${T.dica('Linhas sem data ou vencimento na planilha entram com esta data.')}<input type="date" id="iData" value="${T.hoje()}"></label>
+        <label class="campo">Categoria<select id="iCat">${cats.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label></div>
+      ${nomes.length ? `<div class="imp-cli">${nomes.map((n, i) => `<label class="campo">Cliente “${esc(n)}”<select data-cli="${i}"><option value="">Criar cliente novo</option>${(T.db.clientes || []).slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map((c) => `<option value="${c.id}" ${c.id === mapa[n] ? 'selected' : ''}>${esc(c.nome || 'Sem nome')}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
+      <div class="imp-lista" id="iLista"></div>
+      <div class="linha entre"><b id="iTot"></b><button class="btn" id="iOk"></button></div></div>`);
+    const desenhar = () => {
+      $('#iLista', m).innerHTML = L.map((l, i) => `<label class="imp-linha ${l.on ? '' : 'off'}"><span class="caixa-check"><input type="checkbox" data-i="${i}" ${l.on ? 'checked' : ''}><span></span></span>
+        <span class="fin-x"><b>${esc(l.desc)}</b><small>${l.cliente ? esc(l.cliente) : 'Sem cliente'}${l.data ? ` · ${l.data.split('-').reverse().join('/')}` : ''} · ${l.pago ? 'Recebido' : 'A receber'}${l.dup ? ' · <em>já lançado</em>' : ''}</small></span>
+        <span class="fin-v pos">${T.brl(l.valor)}</span></label>`).join('');
+      const sel = L.filter((l) => l.on), nv = novos().filter((n) => sel.some((l) => l.cliente === n));
+      $('#iTot', m).textContent = `Total: ${T.brl(sel.reduce((s, l) => s + l.valor, 0))}`;
+      $('#iOk', m).textContent = sel.length ? `Lançar ${sel.length} recebimento${sel.length > 1 ? 's' : ''}${nv.length ? ` e criar ${nv.length} cliente${nv.length > 1 ? 's' : ''}` : ''}` : 'Nada marcado';
+      $('#iOk', m).disabled = !sel.length;
+    };
+    desenhar();
+    $('#iLista', m).onchange = (e) => { const i = e.target.dataset.i; if (i == null) return; L[+i].on = e.target.checked; desenhar(); };
+    m.querySelectorAll('[data-cli]').forEach((s) => { s.onchange = () => {
+      const n = nomes[+s.dataset.cli]; mapa[n] = s.value;
+      L.filter((l) => l.cliente === n).forEach((l) => { const d = !!s.value && P.jaLancado(l, s.value, fin()); if (d !== l.dup) { l.dup = d; l.on = !d; } });
+      desenhar();
+    }; });
+    $('#iOk', m).onclick = () => {
+      const sel = L.filter((l) => l.on); if (!sel.length) return;
+      const padrao = $('#iData', m).value || T.hoje(), cat = $('#iCat', m).value, t = T.agora();
+      let criados = 0;
+      novos().filter((n) => sel.some((l) => l.cliente === n)).forEach((n) => {
+        const c = { id: T.uid(), nome: n, empresa: '', status: 'ativo', email: '', whats: '', insta: '', site: '', trello: '', pasta: '', notas: '', tags: [], rascunho: '', criadoEm: t, atualizadoEm: t };
+        (T.db.clientes || (T.db.clientes = [])).push(c); mapa[n] = c.id; criados++;
+      });
+      sel.forEach((l) => {
+        const data = l.data || padrao;
+        fin().push({ id: T.uid(), tipo: 'entrada', desc: l.desc, valor: l.valor, data, pago: l.pago, pagoEm: l.pago ? data : '', cat, frente: 'empresa', cliente: idDe(l), forma: '', serie: '', parc: '', obs: l.obs, criadoEm: t });
+      });
+      mes = mesDe(sel.map((l) => l.data || padrao).sort()[0]); filtro = ''; frente = 'tudo';
+      T.ganhar('lancamento');
+      T.salvar(); T.som('moeda'); T.fecharModal(); T.render();
+      T.toast(`${sel.length} recebimento${sel.length > 1 ? 's' : ''} lançado${sel.length > 1 ? 's' : ''}${criados ? ` · ${criados} cliente${criados > 1 ? 's' : ''} novo${criados > 1 ? 's' : ''}` : ''}`);
+    };
   }
 
   T.finAchar = (id) => fin().find((x) => x.id === id);
