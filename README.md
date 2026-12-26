@@ -1,13 +1,28 @@
+<img src="public/icon-192.png" alt="" width="72">
+
 # Backpack
 
-Inventário pessoal para Mac e Windows: guarde PDFs, prompts, instruções, comandos, links e notas, organize
-tarefas, rotina, clientes e finanças, e ache tudo rápido. Roda 100% no seu computador, sem conta e sem nuvem.
+Um app só para o que fica espalhado em vários: PDFs, prompts, links, tarefas, clientes e contas.
+Para Mac e Windows. Roda no seu computador, sem criar conta.
+
+**[Instalar](#baixar-e-instalar)** · [O que tem](#o-que-tem) · [Seus dados](#seus-dados) · [Reportar problema](https://github.com/aciolijacques-tech/backpack/issues)
 
 ![Tela inicial do Backpack](docs/imagens/inicio.jpg)
 
-**Precisa de:** Mac com macOS 12 ou mais novo, ou Windows 10/11, e o [Node.js](https://nodejs.org) (versão LTS). É grátis e open source.
+## Por que existe
+
+PDFs, prompts, links, tarefas e contas costumam ficar espalhados em vários programas. O Backpack junta tudo e acha rápido.
+
+- **Biblioteca, tarefas, calendário, clientes e financeiro** no mesmo lugar, a um atalho de distância (`Cmd+K`).
+- **Seus dados ficam com você:** tudo é salvo na pasta do app. Notion, Trello, Google Drive e IA são opcionais.
+- **23 kits prontos** para quem trabalha por conta própria: briefings, contratos, proposta, vendas e lançamento.
+- **Zero dependências:** Node.js puro, sem framework e sem build.
 
 ## Baixar e instalar
+
+**Precisa de:** Mac com macOS 12 ou mais novo, ou Windows 10/11, e o [Node.js](https://nodejs.org) (versão LTS). É grátis e open source.
+
+### Mac
 
 **Jeito mais simples (recomendado).** Instale o [Node.js](https://nodejs.org) (botão "LTS"). Depois abra o
 **Terminal** (Cmd+Espaço, digite "Terminal"), cole a linha abaixo e aperte Enter:
@@ -33,7 +48,8 @@ Para remover: `Desinstalar.command` (não apaga seus dados).
 Se algo der errado, os detalhes ficam em `data/logs/instalacao.log`; use o botão **Reportar problema**
 no app ou abra uma [issue](https://github.com/aciolijacques-tech/backpack/issues).
 
-## Instalar no Windows (10 e 11)
+### Windows (10 e 11)
+
 1. Instale o [Node.js](https://nodejs.org) (botão "LTS").
 2. Botão verde **Code → Download ZIP**, descompacte, renomeie a pasta para `Backpack` e deixe em
    Documentos **antes** de instalar.
@@ -47,7 +63,11 @@ Windows. Para remover: `Desinstalar Backpack.cmd` (não apaga seus dados). Se mo
 instalador de novo.
 
 ## O que tem
+
 ![Biblioteca do Backpack](docs/imagens/biblioteca.jpg)
+
+<details>
+<summary><b>Ver todas as funções</b></summary>
 
 - **Biblioteca** em grade, lista, tabela ou quadro (arraste cartões entre colunas), com categorias,
   etiquetas, favoritos, checklist, links e anexos (ver, baixar, abrir no Mac)
@@ -74,17 +94,24 @@ instalador de novo.
 - **Tutorial** em cada tela e botão para **reportar problema**
 - **Aviso automático** quando sai versão nova, e atualização com um clique
 
+</details>
+
 ## Seus dados
 Tudo fica em `data/`, dentro da pasta do app, e nunca vai para o GitHub:
 `db.json` (itens, tarefas, clientes, financeiro e rotina), `anexos/`, `backups/` (um por dia),
 `segredos.json` (chaves), `rede.json` (código do celular) e `conexoes.json` (códigos dos programas).
 
-## Atalhos
+<details>
+<summary><b>Atalhos de teclado</b></summary>
+
 `Cmd+K` busca · `N` novo item · `H` Início · `B` Biblioteca · `T` Tarefas · `C` Calendário ·
 `R` Rotina · `M` Mapa · `F` foco · `V` criar por voz · `⌘[` `⌘]` voltar e avançar · `Esc` fecha ·
 clique direito no cartão abre o menu.
 
+</details>
+
 ## Limitações conhecidas
+
 - Windows: suporte novo, ainda em teste. Linux não é suportado.
 - Windows: o microfone usa o do Edge (pede permissão); o modo seguro do celular (HTTPS, para o
   microfone) precisa do Git para Windows instalado (traz o `openssl`) — sem ele, o celular continua
@@ -104,6 +131,11 @@ clique direito no cartão abre o menu.
 Node.js puro, sem dependências. A janela do Mac é `mac/Backpack.swift`; a do Windows, `windows/abrir.vbs` (Edge em modo app). O que muda por sistema fica em `lib/sistema.js`. `node server.js` roda; `node --test` testa (com dados temporários).
 Regras do projeto em `CLAUDE.md`, decisões em `docs/decisoes/`, specs em `docs/specs/`.
 Para publicar uma versão: suba `versao` e `novidades` em `versao.json` e dê push no `master`.
+
+## Autor
+
+Criado por **Jacques Acioli**, designer, publicitário e especialista em IA, com desenvolvimento assistido por IA.
+[Portfólio](https://portfolio-jacques-acioli.vercel.app) · [GitHub](https://github.com/aciolijacques-tech)
 
 ## Licença e créditos
 Inspirado no [MyLoot](https://github.com/edirsooo/myloot), com código e visual próprios.
