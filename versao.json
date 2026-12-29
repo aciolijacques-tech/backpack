@@ -1,8 +1,10 @@
 {
-  "versao": "1.0.7",
-  "data": "2026-12-04",
+  "versao": "1.0.8",
+  "data": "2026-12-29",
   "novidades": [
-    "Kanban: nova coluna Entregue depois de Aprovado",
-    "Kanban: ao arrastar um cartão perto da borda, o quadro rola sozinho para o lado; cada coluna rola por dentro e a barra lateral fica sempre visível"
+    "Financeiro: apague um lançamento direto na lista, pela lixeira no fim da linha",
+    "Financeiro: em lançamento que se repete, escolha entre apagar só este ou este e os próximos; cancelar não apaga mais nada",
+    "Financeiro: suba uma planilha de serviços (.xlsx ou CSV) para lançar os recebimentos de uma vez",
+    "Windows: instalador mais simples, que também instala o Node se faltar"
   ]
 }

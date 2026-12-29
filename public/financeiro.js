@@ -64,7 +64,7 @@
             const cli = f.cliente ? T.cliente(f.cliente) : null, atrasada = !f.pago && f.data < hoje;
             return `<div class="fin-linha ${f.pago ? 'ok' : ''} ${atrasada ? 'atrasada' : ''}" data-f="${f.id}"><label class="caixa-check" title="${f.tipo === 'entrada' ? 'Recebido' : 'Pago'}"><input type="checkbox" ${f.pago ? 'checked' : ''}><span></span></label>
               <span class="fin-d">${f.data.slice(8)}/${f.data.slice(5, 7)}</span><span class="fin-x"><b>${esc(f.desc || (f.tipo === 'entrada' ? 'Entrada' : 'Saída'))}</b><small>${f.frente ? `${T.FIN_NOME_FRENTE[f.frente]} · ` : ''}${esc(f.cat || '')}${f.forma ? ` · ${esc(f.forma)}` : ''}${cli ? ` · ${esc(cli.nome)}` : ''}${f.parc ? ` · parcela ${esc(f.parc)}` : ''}${f.serie && !f.parc ? ' · todo mês' : ''}${atrasada ? ' · atrasado' : ''}</small></span>
-              <span class="fin-v ${f.tipo === 'entrada' ? 'pos' : 'neg'}">${f.tipo === 'entrada' ? '+' : '−'} ${T.brl(f.valor)}</span></div>`;
+              <span class="fin-v ${f.tipo === 'entrada' ? 'pos' : 'neg'}">${f.tipo === 'entrada' ? '+' : '−'} ${T.brl(f.valor)}</span><button class="btn-x" data-rm title="Apagar lançamento" aria-label="Apagar lançamento">${Icones.svg('lixeira', 14)}</button></div>`;
           }).join('') : `<div class="vazio">${Icones.svg('dinheiro', 30)}<h3>Nada lançado em ${nomeMes(mes)}</h3><p>Lance o que entrou e o que saiu. Contas fixas podem repetir todo mês.</p></div>`}
         </section>
         <div class="fin-lado">
@@ -87,6 +87,7 @@
       if (e.target.closest('[data-atras]')) { const a = fin().filter((f) => !f.pago && f.data < hoje).sort((x, y) => x.data.localeCompare(y.data))[0]; if (a) { mes = mesDe(a.data); filtro = 'pend'; T.render(); } return; }
       const row = e.target.closest('.fin-linha'); if (!row) return;
       const f = fin().find((x) => x.id === row.dataset.f); if (!f) return;
+      if (e.target.closest('[data-rm]')) return T.finApagar(f);
       if (e.target.closest('.caixa-check')) { if (e.target.type === 'checkbox') T.finPago(f, e.target.checked); return; }
       T.finEditar(f);
     };
@@ -143,19 +144,23 @@
       T.salvar(); T.som('pop'); T.fecharModal(); T.render();
     };
     $('#fok', m).onclick = ok; $('#fv', m).onkeydown = (e) => { if (e.key === 'Enter') ok(); };
-    if ($('#fdel', m)) {
-      $('#fdel', m).onclick = async () => {
-        let alvo = [f];
-        if (f.serie) {
-          const futuros = fin().filter((x) => x.serie === f.serie && x.data >= f.data);
-          if (futuros.length > 1 && await T.confirmar(`Apagar também os próximos ${futuros.length - 1} lançamentos desta série?`, 'Apagar todos os próximos')) alvo = futuros;
-        }
-        T.fecharModal();
-        alvo.forEach((x) => T.paraLixeira('fin', x, true));
-        T.som('lixo'); T.render();
-        T.toast(`${alvo.length > 1 ? `${alvo.length} lançamentos foram` : 'Lançamento foi'} para a lixeira`, () => { alvo.forEach((x) => T.restaurar(x.id, true)); });
-      };
-    }
+    if ($('#fdel', m)) $('#fdel', m).onclick = () => T.finApagar(f);
+  };
+
+  // apaga para a lixeira; se o lançamento se repete, pergunta o alcance (cancelar não apaga nada)
+  T.finApagar = (f) => {
+    const apagar = (alvo) => {
+      T.fecharModal();
+      alvo.forEach((x) => T.paraLixeira('fin', x, true));
+      T.som('lixo'); T.render();
+      T.toast(`${alvo.length > 1 ? `${alvo.length} lançamentos foram` : 'Lançamento foi'} para a lixeira`, () => { alvo.forEach((x) => T.restaurar(x.id, true)); });
+    };
+    const serie = f.serie ? fin().filter((x) => x.serie === f.serie && x.data >= f.data) : [];
+    if (serie.length < 2) return apagar([f]);
+    const m = T.modal(`${T.cabecalho('Apagar lançamento')}<div class="modal-corpo"><p class="confirma">“${esc(f.desc || 'Lançamento')}” se repete. O que você quer apagar?</p>
+      <div class="linha fim"><button class="btn sec" data-fechar>Cancelar</button><button class="btn perigo" id="fdUm">Só este</button><button class="btn perigo" id="fdTodos">Este e os próximos (${serie.length})</button></div></div>`, { classe: 'pequeno' });
+    $('#fdUm', m).onclick = () => apagar([f]);
+    $('#fdTodos', m).onclick = () => apagar(serie);
   };
 
   // calculadora de preço: valor da hora e do projeto
